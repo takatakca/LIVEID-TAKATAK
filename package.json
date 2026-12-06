@@ -15,13 +15,17 @@
     "build:web": "node scripts/build-web.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "migrate": "tsx src/cli/migrate.ts",
+    "migrate:prod": "node dist/cli/migrate.js",
     "client:create": "tsx src/cli/create-client.ts",
+    "client:create:prod": "node dist/cli/create-client.js",
     "keys:generate": "tsx src/cli/generate-keys.ts",
+    "keys:generate:prod": "node dist/cli/generate-keys.js",
     "test": "vitest run",
     "test:unit": "vitest run test/unit",
     "test:integration": "vitest run test/integration",
     "test:models": "vitest run test/models",
-    "test:e2e": "node scripts/e2e-browser.mjs"
+    "test:e2e": "node scripts/e2e-browser.mjs",
+    "verify:live": "node scripts/verify-live.mjs"
   },
   "dependencies": {
     "@fastify/cookie": "11.1.5",

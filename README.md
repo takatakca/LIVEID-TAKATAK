@@ -35,7 +35,11 @@ npm run client:create -- --id takatak-web --name "GROUPE TAKATAK" --redirect htt
 npm run build && npm start      # or: npm run dev
 ```
 
-Production (Coolify): build the `Dockerfile`, set the variables from `.env.example` as secrets, with `SMS_PROVIDER=twilio`, `EMAIL_PROVIDER=smtp`, `TRUST_PROXY=true`, `PUBLIC_URL=https://liveid.takatak.ca`. The server refuses to start in production with test providers, without a signing key, or without https.
+Production (Coolify): step by step in [docs/DEPLOY-COOLIFY.md](docs/DEPLOY-COOLIFY.md) — `docker-compose.coolify.yml` runs the app with its own private PostgreSQL. Short version: build the `Dockerfile`, set the variables from `.env.example` as secrets, with `SMS_PROVIDER=twilio`, `EMAIL_PROVIDER=smtp`, `TRUST_PROXY=true`, `PUBLIC_URL=https://liveid.takatak.ca`. The server refuses to start in production with test providers, without a signing key, or without https.
+
+Inside the production image use the compiled tools: `npm run migrate:prod`, `npm run client:create:prod -- …`, `npm run keys:generate:prod`.
+
+Certify a deployment (read-only, sends nothing): `npm run verify:live -- https://liveid.takatak.ca`.
 
 ## Tests
 

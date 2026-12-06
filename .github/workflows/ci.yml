@@ -92,3 +92,51 @@ jobs:
           docker exec liveid /opt/speech/bin/python -c "import pocketsphinx; print('speech ok')"
       - if: failure()
         run: docker logs liveid || true
+
+  coolify-stack:
+    # The exact Coolify stack (app + private PostgreSQL), started in production mode with throwaway values.
+    # Providers are never called: no SMS, no email.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Throwaway secrets (never real ones)
+        run: |
+          {
+            echo "POSTGRES_PASSWORD=$(openssl rand -hex 16)"
+            echo "LIVEID_SECRET=$(openssl rand -hex 32)"
+            echo "LIVEID_ENCRYPTION_KEY=$(openssl rand -base64 32)"
+            echo "LIVEID_SIGNING_KEY=$(node -e "const k=require('crypto').generateKeyPairSync('ed25519').privateKey.export({format:'jwk'});console.log(JSON.stringify({...k,alg:'EdDSA',use:'sig'}))")"
+            echo "PUBLIC_URL=https://liveid.example"
+            echo "TWILIO_ACCOUNT_SID=ACci"
+            echo "TWILIO_AUTH_TOKEN=ci"
+            echo "TWILIO_FROM=+15140000000"
+            echo "SMTP_URL=smtp://ci:ci@127.0.0.1:2525"
+          } > .env
+      - name: Compose file is valid
+        run: docker compose -f docker-compose.coolify.yml config -q
+      - name: Database has no public port
+        run: test -z "$(docker compose -f docker-compose.coolify.yml config --format json | jq -r '.services.postgres.ports // empty')"
+      - name: Start the stack
+        run: docker compose -f docker-compose.coolify.yml up -d --build --wait --wait-timeout 300
+      - name: LIVE certification script against the running stack
+        run: docker compose -f docker-compose.coolify.yml exec -T liveid node scripts/verify-live.mjs http://127.0.0.1:8080 --expect-issuer https://liveid.example --allow-http
+      - name: Production CLI works inside the image (no tsx)
+        run: |
+          docker compose -f docker-compose.coolify.yml exec -T liveid npm run --silent migrate:prod
+          docker compose -f docker-compose.coolify.yml exec -T liveid npm run --silent client:create:prod -- --id ci-site --name "CI Site" --redirect https://ci.example/callback > client.txt
+          grep -q '^client_id=ci-site$' client.txt
+          grep -q '^client_secret=' client.txt
+          docker compose -f docker-compose.coolify.yml exec -T liveid npm run --silent keys:generate:prod | grep -q LIVEID_SIGNING_KEY
+          rm client.txt
+      - name: Registered site survives an app restart (data in PostgreSQL volume)
+        run: |
+          docker compose -f docker-compose.coolify.yml restart liveid
+          docker compose -f docker-compose.coolify.yml up -d --wait --wait-timeout 300
+          test "$(docker compose -f docker-compose.coolify.yml exec -T postgres psql -U liveid -d liveid -tAc "select count(*) from liveid_clients where id='ci-site'")" = "1"
+          docker compose -f docker-compose.coolify.yml exec -T liveid node scripts/verify-live.mjs http://127.0.0.1:8080 --expect-issuer https://liveid.example --allow-http --json > verify.json
+          jq -e '.pass == true' verify.json
+      - if: failure()
+        run: docker compose -f docker-compose.coolify.yml logs --no-color || true
+      - if: always()
+        run: docker compose -f docker-compose.coolify.yml down -v || true

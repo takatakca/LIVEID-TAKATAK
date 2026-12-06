@@ -185,3 +185,12 @@ Plan :
 2. `npm run verify:live -- https://liveid.takatak.ca` : certification en **lecture seule** (santé + base, OIDC, JWKS Ed25519, HTTPS, en-têtes de sécurité, `/dev/outbox` fermé). Aucun SMS, aucun courriel. Exécuté en CI contre le conteneur de production.
 3. `docker-compose.coolify.yml` : app + PostgreSQL 16 privé (aucun port public), volume persistant. Guide `docs/DEPLOY-COOLIFY.md`.
 4. Aucun achat, aucun envoi externe, aucun secret, aucun MongoDB, aucun WordPress.
+
+## PENDANT (mission 3)
+
+- 23:10 EST — `npm ci` : le script d'installation de `@tensorflow/tfjs-node` ne peut pas télécharger libtensorflow dans ce bac à sable (réseau). Installation sans script pour le typage et les tests logiques ; les tests sur vrais modèles et l'image restent couverts par la CI.
+- 23:12 EST — `npm audit --omit=dev` : 7 avis (tar, adm-zip, rimraf, glob, minimatch), tous dans l'outillage d'installation de tfjs-node 4.22.0, pas dans le code exécuté. Seul « correctif » proposé : rétrograder à tfjs-node 0.1.11 (supprimerait l'analyse du visage) → **non appliqué**, documenté dans `docs/DEPLOY-COOLIFY.md`.
+- 23:20 EST — `scripts/verify-live.mjs` écrit (avant : aucune preuve LIVE reproductible → après : 8 contrôles en GET seulement). Essai local contre le vrai serveur Fastify + PostgreSQL 16 en configuration production : **8/8 PASS**. Contre-essais : mauvais émetteur → FAIL ; boîte `/dev/outbox` ouverte (mode dev) → FAIL ; hôte injoignable → 7 FAIL propres, code de sortie 1.
+- 23:25 EST — scripts `migrate:prod`, `client:create:prod`, `keys:generate:prod` (JavaScript compilé, sans `tsx`). Essai local depuis `dist/` : migration OK, site « local-check » enregistré et relu dans `liveid_clients`, clés générées. `verify-live.mjs` copié dans l'image.
+- 23:30 EST — `docker-compose.coolify.yml` : app + PostgreSQL 16 privé (aucun port publié), volume `liveid-postgres`, toutes les valeurs sensibles obligatoires en secrets Coolify. Nouveau job CI `coolify-stack` : démarre cette pile en production (valeurs jetables, aucun fournisseur appelé), lance `verify:live`, enregistre un site avec la CLI de production, redémarre l'app et vérifie que le site est toujours en base.
+- 23:32 EST — typage 0 erreur ; tests logiques + flux complet sur PostgreSQL **50/50** en local.
