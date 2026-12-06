@@ -194,3 +194,20 @@ Plan :
 - 23:25 EST — scripts `migrate:prod`, `client:create:prod`, `keys:generate:prod` (JavaScript compilé, sans `tsx`). Essai local depuis `dist/` : migration OK, site « local-check » enregistré et relu dans `liveid_clients`, clés générées. `verify-live.mjs` copié dans l'image.
 - 23:30 EST — `docker-compose.coolify.yml` : app + PostgreSQL 16 privé (aucun port publié), volume `liveid-postgres`, toutes les valeurs sensibles obligatoires en secrets Coolify. Nouveau job CI `coolify-stack` : démarre cette pile en production (valeurs jetables, aucun fournisseur appelé), lance `verify:live`, enregistre un site avec la CLI de production, redémarre l'app et vérifie que le site est toujours en base.
 - 23:32 EST — typage 0 erreur ; tests logiques + flux complet sur PostgreSQL **50/50** en local.
+- 23:45 EST — PR nº 1 ouverte (https://github.com/takatakca/LIVEID-TAKATAK/pull/1). CI run 47605899273 (push) et 47605912174 (PR) : **succès** sur les 3 jobs `test`, `docker`, `coolify-stack`. Dans `coolify-stack`, sur la vraie image en production : `verify:live` **ALL 8 CHECKS PASSED**, site `ci-site` créé par `client:create:prod`, toujours présent après redémarrage de l'app.
+
+## APRÈS (mission 3) — 2026-12-05 23:50 EST
+
+**Résultat vérifié (CI + local)** : LIVE ID se déploie sur Coolify en une pile (app + PostgreSQL 16 privé), l'opérateur peut enregistrer les sites depuis le terminal de production, et la mise en service se certifie en une commande, sans rien envoyer : `npm run verify:live -- https://liveid.takatak.ca` → `ALL 8 CHECKS PASSED` = LIVE.
+
+**Statut production : NON CERTIFIÉ.** Rien de ce travail n'a touché le serveur.
+
+**Blocages (une ligne chacun)** :
+1. Réseau de la session Claude : `liveid.takatak.ca` et `takatak.ca` refusés (CONNECT 403) → autoriser ces hôtes dans l'accès réseau de l'environnement cloud, ou lancer `verify:live` depuis le terminal Coolify.
+2. Aucun accès Coolify dans cette session → Matt/Taktak : ouvrir l'app LIVE ID dans Coolify (existante : Redeploy sur `main` ; sinon pile `docker-compose.coolify.yml`, voir `docs/DEPLOY-COOLIFY.md`).
+3. Premier vrai parcours (1 SMS + 1 courriel vers Matt lui-même) : **oui de Matt requis** avant l'envoi.
+4. Inchangés : 20–30 essais réels avec consentement ; relecture juridique / CAI.
+
+Note : `SKILLS-AGENTS-TAKATAK.md` n'est pas copié ici — ce dépôt est public et le document contient des courriels de comptes et des numéros fiscaux.
+
+Signé : **Taktak (Claude, session cloud)**
