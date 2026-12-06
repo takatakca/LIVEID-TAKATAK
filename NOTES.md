@@ -164,3 +164,51 @@ Blocages / portes obligatoires avant certification :
 Prochaine étape non destructive : obtenir l'accès à l'application Coolify existante (ou un accès de lecture à son état) et les validations humaines nécessaires. Continuer les contrôles source indépendants sans prétendre que la production est prête.
 
 Signé : **Taktak — reprise ChatGPT, 2026-12-05**.
+
+---
+
+# Mission 3 — Prêt pour Coolify + certification LIVE (2026-12-05)
+
+Signature : **Taktak (Claude, session cloud)** — branche `taktak/coolify-live-readiness`.
+
+## AVANT — 2026-12-05 23:05 EST
+
+État relu (vérifié en direct) :
+- `main` = `27a42ef` (note de reprise du 5 décembre). CI GitHub run 47602382074 sur ce commit : **succès**. Aucune issue, aucune PR ouverte ; branches `main` et `claude/liveid-system`.
+- Drive : `SKILLS-AGENTS-TAKATAK.md` (règles canoniques, 2026-12-05) relu. Non copié dans ce dépôt : le dépôt est **public** et ce document contient des courriels de comptes et des numéros fiscaux.
+- Réseau de cette session : `liveid.takatak.ca` et `takatak.ca` refusés par le proxy (CONNECT 403). Aucun accès Coolify. La production ne peut pas être certifiée d'ici.
+
+Défaut trouvé à la lecture : dans l'image Docker, `npm run migrate` et `npm run client:create` passent par `tsx`, que `npm prune --omit=dev` retire. L'opérateur ne peut donc pas enregistrer takatak.ca ou pppmtl depuis le terminal Coolify.
+
+Plan :
+1. Scripts de production `migrate:prod` et `client:create:prod` (JavaScript compilé), testés dans l'image en CI.
+2. `npm run verify:live -- https://liveid.takatak.ca` : certification en **lecture seule** (santé + base, OIDC, JWKS Ed25519, HTTPS, en-têtes de sécurité, `/dev/outbox` fermé). Aucun SMS, aucun courriel. Exécuté en CI contre le conteneur de production.
+3. `docker-compose.coolify.yml` : app + PostgreSQL 16 privé (aucun port public), volume persistant. Guide `docs/DEPLOY-COOLIFY.md`.
+4. Aucun achat, aucun envoi externe, aucun secret, aucun MongoDB, aucun WordPress.
+
+## PENDANT (mission 3)
+
+- 23:10 EST — `npm ci` : le script d'installation de `@tensorflow/tfjs-node` ne peut pas télécharger libtensorflow dans ce bac à sable (réseau). Installation sans script pour le typage et les tests logiques ; les tests sur vrais modèles et l'image restent couverts par la CI.
+- 23:12 EST — `npm audit --omit=dev` : 7 avis (tar, adm-zip, rimraf, glob, minimatch), tous dans l'outillage d'installation de tfjs-node 4.22.0, pas dans le code exécuté. Seul « correctif » proposé : rétrograder à tfjs-node 0.1.11 (supprimerait l'analyse du visage) → **non appliqué**, documenté dans `docs/DEPLOY-COOLIFY.md`.
+- 23:20 EST — `scripts/verify-live.mjs` écrit (avant : aucune preuve LIVE reproductible → après : 8 contrôles en GET seulement). Essai local contre le vrai serveur Fastify + PostgreSQL 16 en configuration production : **8/8 PASS**. Contre-essais : mauvais émetteur → FAIL ; boîte `/dev/outbox` ouverte (mode dev) → FAIL ; hôte injoignable → 7 FAIL propres, code de sortie 1.
+- 23:25 EST — scripts `migrate:prod`, `client:create:prod`, `keys:generate:prod` (JavaScript compilé, sans `tsx`). Essai local depuis `dist/` : migration OK, site « local-check » enregistré et relu dans `liveid_clients`, clés générées. `verify-live.mjs` copié dans l'image.
+- 23:30 EST — `docker-compose.coolify.yml` : app + PostgreSQL 16 privé (aucun port publié), volume `liveid-postgres`, toutes les valeurs sensibles obligatoires en secrets Coolify. Nouveau job CI `coolify-stack` : démarre cette pile en production (valeurs jetables, aucun fournisseur appelé), lance `verify:live`, enregistre un site avec la CLI de production, redémarre l'app et vérifie que le site est toujours en base.
+- 23:32 EST — typage 0 erreur ; tests logiques + flux complet sur PostgreSQL **50/50** en local.
+- 23:45 EST — PR nº 1 ouverte (https://github.com/takatakca/LIVEID-TAKATAK/pull/1). CI run 47605899273 (push) et 47605912174 (PR) : **succès** sur les 3 jobs `test`, `docker`, `coolify-stack`. Dans `coolify-stack`, sur la vraie image en production : `verify:live` **ALL 8 CHECKS PASSED**, site `ci-site` créé par `client:create:prod`, toujours présent après redémarrage de l'app.
+
+## APRÈS (mission 3) — 2026-12-05 23:50 EST
+
+**Résultat vérifié (CI + local)** : LIVE ID se déploie sur Coolify en une pile (app + PostgreSQL 16 privé), l'opérateur peut enregistrer les sites depuis le terminal de production, et la mise en service se certifie en une commande, sans rien envoyer : `npm run verify:live -- https://liveid.takatak.ca` → `ALL 8 CHECKS PASSED` = LIVE.
+
+**Statut production : NON CERTIFIÉ.** Rien de ce travail n'a touché le serveur.
+
+**Blocages (une ligne chacun)** :
+0. **Fusion de la PR nº 1 dans `main` refusée** par le contrôle de sécurité de cette session (mode automatique) → Matt : fusionner https://github.com/takatakca/LIVEID-TAKATAK/pull/1 (CI verte sur 31afde5, runs 47606302526 et 47606307486, fusionnable).
+1. Réseau de la session Claude : `liveid.takatak.ca` et `takatak.ca` refusés (CONNECT 403) → autoriser ces hôtes dans l'accès réseau de l'environnement cloud, ou lancer `verify:live` depuis le terminal Coolify.
+2. Aucun accès Coolify dans cette session → Matt/Taktak : ouvrir l'app LIVE ID dans Coolify (existante : Redeploy sur `main` ; sinon pile `docker-compose.coolify.yml`, voir `docs/DEPLOY-COOLIFY.md`).
+3. Premier vrai parcours (1 SMS + 1 courriel vers Matt lui-même) : **oui de Matt requis** avant l'envoi.
+4. Inchangés : 20–30 essais réels avec consentement ; relecture juridique / CAI.
+
+Note : `SKILLS-AGENTS-TAKATAK.md` n'est pas copié ici — ce dépôt est public et le document contient des courriels de comptes et des numéros fiscaux.
+
+Signé : **Taktak (Claude, session cloud)**

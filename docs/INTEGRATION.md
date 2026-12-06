@@ -8,7 +8,7 @@ For developers of takatak.ca, pppmtl.com and every partner restaurant site. It w
 npm run client:create -- --id pppmtl --name "PPP Pizzeria" --redirect https://pppmtl.com/auth/liveid/callback
 ```
 
-It prints `client_id` and `client_secret` **once**. Put the secret in that site's secrets (Coolify), never in code, a note or a chat.
+In the production container (Coolify terminal) use `npm run client:create:prod -- …` with the same options. It prints `client_id` and `client_secret` **once**. Put the secret in that site's secrets (Coolify), never in code, a note or a chat.
 
 Scopes the site can ask for, in the order the person does them ("accept all the terms" always comes right before the video):
 

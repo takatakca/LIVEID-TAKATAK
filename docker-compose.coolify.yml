@@ -1,0 +1,64 @@
+# TAKATAK LIVE ID — Coolify stack: the app + its own private PostgreSQL 16.
+# No MongoDB, no external database service. PostgreSQL has no public port: only the app reaches it.
+#
+# In Coolify: New resource → Docker Compose → this repository, branch main, file docker-compose.coolify.yml.
+# Domain: liveid.takatak.ca on the `liveid` service, port 8080. Fill every ${...} below as a Coolify secret.
+# Never put a real value in this file. Full steps: docs/DEPLOY-COOLIFY.md
+#
+# If a LIVE ID app and database ALREADY exist in Coolify, do not create this stack: keep the existing
+# database and its keys (changing LIVEID_SECRET / LIVEID_ENCRYPTION_KEY / LIVEID_SIGNING_KEY breaks existing data and tokens).
+
+services:
+  liveid:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    expose:
+      - '8080'
+    environment:
+      NODE_ENV: production
+      PORT: '8080'
+      HOST: 0.0.0.0
+      PUBLIC_URL: ${PUBLIC_URL:-https://liveid.takatak.ca}
+      TRUST_PROXY: 'true'
+      DATABASE_URL: postgres://liveid:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@postgres:5432/liveid
+      DATABASE_SSL: 'false'
+      LIVEID_SECRET: ${LIVEID_SECRET:?set LIVEID_SECRET (npm run keys:generate)}
+      LIVEID_ENCRYPTION_KEY: ${LIVEID_ENCRYPTION_KEY:?set LIVEID_ENCRYPTION_KEY}
+      LIVEID_SIGNING_KEY: ${LIVEID_SIGNING_KEY:?set LIVEID_SIGNING_KEY}
+      SMS_PROVIDER: twilio
+      TWILIO_ACCOUNT_SID: ${TWILIO_ACCOUNT_SID:?set TWILIO_ACCOUNT_SID}
+      TWILIO_AUTH_TOKEN: ${TWILIO_AUTH_TOKEN:?set TWILIO_AUTH_TOKEN}
+      TWILIO_FROM: ${TWILIO_FROM:-}
+      TWILIO_MESSAGING_SERVICE_SID: ${TWILIO_MESSAGING_SERVICE_SID:-}
+      TWILIO_LOOKUP_LINE_TYPE: ${TWILIO_LOOKUP_LINE_TYPE:-false}
+      ALLOWED_PHONE_COUNTRIES: ${ALLOWED_PHONE_COUNTRIES:-CA,US}
+      EMAIL_PROVIDER: smtp
+      SMTP_URL: ${SMTP_URL:?set SMTP_URL}
+      EMAIL_FROM: ${EMAIL_FROM:-TAKATAK LIVE ID <no-reply@takatak.ca>}
+      SPEECH_PROVIDER: ${SPEECH_PROVIDER:-pocketsphinx}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      SESSION_TTL_MINUTES: ${SESSION_TTL_MINUTES:-30}
+      RETENTION_DAYS: ${RETENTION_DAYS:-30}
+
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: liveid
+      POSTGRES_DB: liveid
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+    volumes:
+      - liveid-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U liveid -d liveid']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  liveid-postgres:
