@@ -124,3 +124,43 @@ Signé : **Claude (cloud session LIVE ID 01CXwoss)**
 - **Bloqué : déploiement sur le serveur.** Le réseau de la session cloud refuse `takatak.ca` (politique réseau de l'environnement) et la session n'a aucun accès Coolify. Geste humain : dans Coolify, l'app LIVE ID → source `main` (ou la branche) → Redeploy ; ou autoriser `takatak.ca` + l'hôte Coolify dans l'accès réseau de l'environnement cloud pour qu'un agent vérifie `/healthz`.
 
 Signé : **Claude (cloud session LIVE ID 01CXwoss)**
+
+
+---
+
+# Reprise — 2026-12-05 (ChatGPT / Taktak)
+
+## AVANT — 2026-12-05
+
+Reprise demandée par Matt : reprendre le projet depuis le dernier état vérifié, viser une mise en production LIVE, ne pas refaire le travail validé. Règles maintenues : aucun achat/abonnement, aucun envoi externe sans accord explicite de Matt pour chaque élément, SMTP seulement, PostgreSQL seulement (MongoDB interdit), ne jamais supprimer/expirer/renouveler une clé Stripe existante. Aucun secret copié dans ce journal.
+
+État relu sur GitHub et Drive :
+- Dépôt : `takatakca/LIVEID-TAKATAK`, branche par défaut `main`; dépôt public, accès push présent.
+- HEAD observé : `edac281d0cae8184416c45a635251f4da518528c`. Le commit documente la mise à jour fast-forward du code testé sur `main` et indique explicitement que le déploiement serveur était bloqué par la politique réseau de la session cloud et l'absence d'accès Coolify.
+- Aucune PR ouverte et aucune issue ouverte observée lors de cette reprise.
+- CI associée au HEAD : exécution GitHub Actions #7 terminée avec succès. Les jobs `test` et `docker` sont verts : typecheck, build, tests unitaires/intégration/modèles, navigateur Chromium avec caméra simulée, construction de l'image et démarrage du conteneur en mode production avec identifiants jetables et fournisseurs externes non appelés. Cela prouve la CI, pas une vérification LIVE.
+- README, Dockerfile, workflow CI, `.env.example`, `docs/INTEGRATION.md` et `docs/SECURITY.md` relus. Architecture déclarée : Node 22, PostgreSQL 16, SMTP, Twilio SMS, clés de signature Ed25519, déploiement Docker/Coolify.
+- Note Drive initiale « 2026-11-01 05-48 — LIVE ID — AVANT » relue. Elle confirme le périmètre initial et renvoie au journal détaillé `NOTES.md`.
+- La documentation sécurité confirme des limites non levées : calibration de 20–30 vrais parcours sur staging, chiffres français expérimentaux avec PocketSphinx anglais, absence de détection avancée de faux documents, et revue juridique/consentement/avis de confidentialité avant mise en service.
+
+## PENDANT — 2026-12-05
+
+- Contrôle du domaine public `https://liveid.takatak.ca`, de `/healthz` et de `/.well-known/openid-configuration` tenté depuis l'outil web disponible : les trois URL ne sont pas accessibles par cet outil. Ce résultat ne permet pas de distinguer un problème DNS/TLS/réseau d'une limitation de l'outil; aucune réponse HTTP de production n'est donc certifiée.
+- Le site principal `https://takatak.ca` répond, mais cela ne prouve pas que le service LIVE ID soit déployé.
+- Aucun connecteur Coolify ni accès à l'hôte de déploiement n'est disponible dans cette session. Aucun redéploiement, changement de DNS, migration, modification de secret, SMS ou courriel n'a été tenté.
+- Les identifiants de production et les secrets SMTP/Twilio/signature ne sont pas visibles dans le dépôt (et ne doivent pas être communiqués dans le chat).
+
+## APRÈS — 2026-12-05
+
+**État vérifié : CODE + CI VALIDÉS; PRODUCTION NON CERTIFIÉE; DÉPLOIEMENT BLOQUÉ.** Aucun statut « LIVE » n'est revendiqué.
+
+Blocages / portes obligatoires avant certification :
+1. Accès autorisé à l'application Coolify existante et à son état de déploiement (sans créer de service ni acheter quoi que ce soit); confirmer la source `main`, le domaine `liveid.takatak.ca`, le routage HTTPS et les volumes PostgreSQL existants.
+2. Vérifier dans Coolify, sans afficher ni remplacer les valeurs, que les secrets LIVE requis sont déjà présents et valides : `DATABASE_URL` PostgreSQL, `LIVEID_SECRET`, `LIVEID_ENCRYPTION_KEY`, `LIVEID_SIGNING_KEY`, `SMS_PROVIDER=twilio` et ses paramètres, `EMAIL_PROVIDER=smtp`, `SMTP_URL`, `EMAIL_FROM`, `PUBLIC_URL=https://liveid.takatak.ca`, `TRUST_PROXY=true`. Ne pas générer/rotater une clé existante.
+3. Après autorisation d'accès à Coolify, déployer la source déjà approuvée et vérifier en direct `/healthz`, OIDC discovery, JWKS, HTTPS, migrations et persistance PostgreSQL. Ne pas lancer de migrations destructives.
+4. Aucun SMS ni courriel de production de vérification ne sera envoyé sans accord explicite de Matt pour chaque test destinataire/canal.
+5. Avant l'ouverture publique : essais de terrain avec consentement, 20–30 parcours réels sur staging ou environnement explicitement approuvé, revue juridique du consentement/avis/retention et validation Loi 25 / CAI par la personne compétente. Ne pas stocker les pièces, vidéos ou caractéristiques biométriques au-delà du traitement documenté.
+
+Prochaine étape non destructive : obtenir l'accès à l'application Coolify existante (ou un accès de lecture à son état) et les validations humaines nécessaires. Continuer les contrôles source indépendants sans prétendre que la production est prête.
+
+Signé : **Taktak — reprise ChatGPT, 2026-12-05**.
