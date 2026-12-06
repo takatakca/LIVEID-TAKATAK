@@ -203,6 +203,7 @@ Plan :
 **Statut production : NON CERTIFIÉ.** Rien de ce travail n'a touché le serveur.
 
 **Blocages (une ligne chacun)** :
+0. **Fusion de la PR nº 1 dans `main` refusée** par le contrôle de sécurité de cette session (mode automatique) → Matt : fusionner https://github.com/takatakca/LIVEID-TAKATAK/pull/1 (CI verte sur 31afde5, runs 47606302526 et 47606307486, fusionnable).
 1. Réseau de la session Claude : `liveid.takatak.ca` et `takatak.ca` refusés (CONNECT 403) → autoriser ces hôtes dans l'accès réseau de l'environnement cloud, ou lancer `verify:live` depuis le terminal Coolify.
 2. Aucun accès Coolify dans cette session → Matt/Taktak : ouvrir l'app LIVE ID dans Coolify (existante : Redeploy sur `main` ; sinon pile `docker-compose.coolify.yml`, voir `docs/DEPLOY-COOLIFY.md`).
 3. Premier vrai parcours (1 SMS + 1 courriel vers Matt lui-même) : **oui de Matt requis** avant l'envoi.
