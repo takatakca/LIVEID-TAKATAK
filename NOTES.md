@@ -164,3 +164,24 @@ Blocages / portes obligatoires avant certification :
 Prochaine étape non destructive : obtenir l'accès à l'application Coolify existante (ou un accès de lecture à son état) et les validations humaines nécessaires. Continuer les contrôles source indépendants sans prétendre que la production est prête.
 
 Signé : **Taktak — reprise ChatGPT, 2026-12-05**.
+
+---
+
+# Mission 3 — Prêt pour Coolify + certification LIVE (2026-12-05)
+
+Signature : **Taktak (Claude, session cloud)** — branche `taktak/coolify-live-readiness`.
+
+## AVANT — 2026-12-05 23:05 EST
+
+État relu (vérifié en direct) :
+- `main` = `27a42ef` (note de reprise du 5 décembre). CI GitHub run 47602382074 sur ce commit : **succès**. Aucune issue, aucune PR ouverte ; branches `main` et `claude/liveid-system`.
+- Drive : `SKILLS-AGENTS-TAKATAK.md` (règles canoniques, 2026-12-05) relu. Non copié dans ce dépôt : le dépôt est **public** et ce document contient des courriels de comptes et des numéros fiscaux.
+- Réseau de cette session : `liveid.takatak.ca` et `takatak.ca` refusés par le proxy (CONNECT 403). Aucun accès Coolify. La production ne peut pas être certifiée d'ici.
+
+Défaut trouvé à la lecture : dans l'image Docker, `npm run migrate` et `npm run client:create` passent par `tsx`, que `npm prune --omit=dev` retire. L'opérateur ne peut donc pas enregistrer takatak.ca ou pppmtl depuis le terminal Coolify.
+
+Plan :
+1. Scripts de production `migrate:prod` et `client:create:prod` (JavaScript compilé), testés dans l'image en CI.
+2. `npm run verify:live -- https://liveid.takatak.ca` : certification en **lecture seule** (santé + base, OIDC, JWKS Ed25519, HTTPS, en-têtes de sécurité, `/dev/outbox` fermé). Aucun SMS, aucun courriel. Exécuté en CI contre le conteneur de production.
+3. `docker-compose.coolify.yml` : app + PostgreSQL 16 privé (aucun port public), volume persistant. Guide `docs/DEPLOY-COOLIFY.md`.
+4. Aucun achat, aucun envoi externe, aucun secret, aucun MongoDB, aucun WordPress.
