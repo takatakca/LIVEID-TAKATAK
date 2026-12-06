@@ -212,3 +212,38 @@ Plan :
 Note : `SKILLS-AGENTS-TAKATAK.md` n'est pas copié ici — ce dépôt est public et le document contient des courriels de comptes et des numéros fiscaux.
 
 Signé : **Taktak (Claude, session cloud)**
+
+
+---
+
+# Mission 4 — Finalisation du 6 décembre 2026
+
+Signature : **Taktak — 2026-12-06**.
+
+## AVANT — état courant relu
+- Dépôt `takatakca/LIVEID-TAKATAK`, branche `main`; aucun PR ouvert et aucune issue ouverte au moment de la lecture.
+- La PR nº 1 « pile Coolify + PostgreSQL privé, CLI de production, certification LIVE en lecture seule » est maintenant **fusionnée** (GitHub indique `merged_at=2026-12-06T13:13:05Z`). Le handoff précédent qui demandait à Matt de la fusionner est donc obsolète.
+- Exécution CI nº 16 (run `47653686353`) terminée avec succès. Les trois jobs `test`, `docker` et `coolify-stack` sont `success`. Le job `coolify-stack` a validé la configuration Compose, l'absence de port public PostgreSQL, le démarrage de la pile, les huit contrôles de certification sur la pile CI, les CLI compilées et la persistance après redémarrage. Les secrets et fournisseurs de ce job sont jetables; aucun vrai SMS ou courriel n'est envoyé.
+- Le guide `docs/DEPLOY-COOLIFY.md` confirme la règle : conserver une application/base LIVE ID déjà existante et ne jamais recréer la pile ni régénérer les clés si elles existent.
+
+## PENDANT — actions et contrôles
+- Relecture du dossier Drive « 2026-12-05 — LIVEID-TAKATAK — Pile Coolify, CLI de production, certification LIVE » : le document décrivait encore la PR nº 1 comme à fusionner. GitHub confirme qu'elle est fusionnée; ce point Drive est désormais dépassé.
+- Relecture du fichier maître d'hébergement TAKATAK : il documente les serveurs Coolify vps1/vps2 et les règles OWNER/CLAUDE, mais ne donne pas de fiche d'application LIVE ID ni d'identifiant de ressource pour ce projet. Aucun hôte ne peut être attribué sans preuve.
+- Tentatives de lecture publique de `https://liveid.takatak.ca/healthz` et `/.well-known/openid-configuration` : l'outil web ne peut pas ouvrir ces URL; le fetch live Firecrawl a échoué sur la résolution DNS du nom d'hôte. Ces outils ne permettent pas de certifier le domaine ni de distinguer une panne DNS globale d'une restriction de leur environnement. Aucun code HTTP de production, certificat TLS ou SHA servi n'a été observé.
+- Aucun connecteur Coolify, shell/SSH ou session navigateur connectée à l'interface Coolify n'est disponible dans cette session. Aucun redéploiement, changement DNS, migration, écriture de secret, SMS ou courriel de production n'a été effectué.
+- Analyse d'un concurrent direct : Persona, documentation officielle consultée en direct. Le rapport détaillé est dans `docs/COMPETITOR-GAP-REVIEW.md` (commit `2225e541de3ce2cfad6ade63308dda33d05c6464`). La première amélioration recommandée est un outbox webhook signé et fiable; la revue manuelle exige d'abord une identité/autorisation d'opérateur. Les listes de surveillance/enrichissements payants et le rapprochement d'identités inter-sites ne sont pas copiés.
+- Aucun code d'intégration concurrente n'a été ajouté : un webhook de production exige des garanties SSRF, signature, rejeu, idempotence, retries, absence de PII et tests CI; le développer sans environnement d'exécution ni revue serait contraire à la demande de fonctionnement réel. Le rapport constitue une proposition, pas une fonction livrée.
+
+## APRÈS — état de finalisation
+**Code et préparation Coolify : fusionnés et CI verte. Production : toujours NON CERTIFIÉE. Projet non complété à 100 %.**
+
+Restes classés :
+1. **OWNER — accès/identification de l'application Coolify existante.** Confirmer l'app LIVE ID existante, son projet/serveur, sa source `main`, le domaine, le service PostgreSQL et le volume. Ne pas créer une deuxième pile si l'app/base existe.
+2. **OWNER — secrets LIVE.** Dans Coolify, vérifier seulement la présence des valeurs nécessaires, sans les copier ici et sans les remplacer : PostgreSQL, pepper, clé de chiffrement, clé Ed25519, Twilio, SMTP, `PUBLIC_URL`, `TRUST_PROXY`. Ne jamais exécuter `keys:generate:prod` si les clés existent.
+3. **OWNER/CLAUDE — déploiement.** Après confirmation de la ressource et des secrets, redéployer `main`; lancer `node scripts/verify-live.mjs https://liveid.takatak.ca` depuis un environnement pouvant atteindre le domaine; exiger `ALL 8 CHECKS PASSED`. Vérifier aussi le SHA de production et la persistance PostgreSQL.
+4. **OWNER — intégration clients.** Enregistrer `takatak-web` et `pppmtl` avec `client:create:prod` dans le conteneur LIVE; placer chaque secret généré directement dans le secret store du site partenaire. Ne jamais le publier dans GitHub, Drive ou chat.
+5. **OWNER — consentement d'envoi.** Le premier parcours réel déclenche un SMS et un courriel. Aucun envoi ne sera fait sans approbation explicite de Matt pour les destinataires et canaux concernés.
+6. **Porte de lancement.** Le document de sécurité demande encore une calibration sur de vrais parcours et une revue juridique/consentement/CAI. L'ordre « pas de pilote » ne transforme pas des contrôles non exécutés en validations : ne pas déclarer le service prêt au public tant que les risques et obligations ne sont pas traités par les responsables compétents.
+7. **Amélioration concurrentielle.** `docs/COMPETITOR-GAP-REVIEW.md` documente le webhook signé en P1 et le workflow/revue manuelle en P2. Aucun plugin externe ou abonnement n'est requis pour l'architecture recommandée; aucun fournisseur de données biométriques/watchlist n'est connecté.
+
+Signé : **Taktak — finalisation 2026-12-06**.
