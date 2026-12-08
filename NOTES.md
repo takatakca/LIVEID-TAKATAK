@@ -269,3 +269,19 @@ Signature : **Taktak (Claude, session cloud)** — branche `taktak/signed-webhoo
 - Docs : `docs/WEBHOOKS.md` (contrat, en-têtes, vérification côté partenaire, exploitation), liens dans README, INTEGRATION, DEPLOY-COOLIFY ; mise à jour de la revue concurrentielle.
 - Vérifié en local (PostgreSQL 16) : typage 0 erreur ; **95/95** tests (37 unitaires webhooks, 8 intégration webhooks, 50 existants). CLI compilée : http refusé, secret affiché une fois puis conservé, pause/reprise, journal, migration 002 appliquée sur 001. Extrait de vérification des docs testé contre les vraies signatures (valide → vrai ; corps modifié, mauvais secret, horodatage de 10 min → faux).
 - CI : le job `coolify-stack` enregistre maintenant un webhook avec la CLI de production, vérifie le refus de 169.254.169.254 et l'application de la migration 002.
+- 01:40 EST — PR nº 2 ouverte (https://github.com/takatakca/LIVEID-TAKATAK/pull/2). CI run 47999495975 (push) et 47999527566 (PR) : **succès** sur `test`, `docker`, `coolify-stack`.
+
+## APRÈS (mission 5) — 2026-12-08 01:45 EST
+
+**Fait et vérifié (local + CI)** : webhooks signés vers les sites partenaires, prêts à être activés site par site. Rien n'est activé tant qu'un opérateur n'a pas lancé `npm run webhook:prod -- set …`.
+
+**Statut production : toujours NON CERTIFIÉ** (aucun accès Coolify ni réseau vers le domaine depuis cette session).
+
+**Gestes restants (une ligne chacun)** :
+1. Matt : fusionner la PR nº 2 (CI verte). La fusion par l'agent avait été refusée par le contrôle de sécurité de la session à la mission 3 ; non retentée.
+2. Matt/Taktak (Coolify) : identifier l'app LIVE ID existante, vérifier la présence des secrets sans les remplacer, Redeploy `main`, puis `node scripts/verify-live.mjs https://liveid.takatak.ca` → exiger `ALL 8 CHECKS PASSED`.
+3. Coolify : `client:create:prod` pour `takatak-web` et `pppmtl` ; secret directement dans le coffre de chaque site. Facultatif : `webhook:prod set` pour chacun.
+4. Oui de Matt avant le premier vrai parcours (1 SMS + 1 courriel vers lui-même).
+5. Inchangés : 20–30 essais réels avec consentement ; relecture juridique / CAI ; politique de décision configurable (P1b) et console de revue (P2, exige d'abord une identité d'opérateur).
+
+Signé : **Taktak (Claude, session cloud)**
