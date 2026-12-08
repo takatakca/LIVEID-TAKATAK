@@ -18,6 +18,8 @@
     "migrate:prod": "node dist/cli/migrate.js",
     "client:create": "tsx src/cli/create-client.ts",
     "client:create:prod": "node dist/cli/create-client.js",
+    "webhook": "tsx src/cli/webhook.ts",
+    "webhook:prod": "node dist/cli/webhook.js",
     "keys:generate": "tsx src/cli/generate-keys.ts",
     "keys:generate:prod": "node dist/cli/generate-keys.js",
     "test": "vitest run",

@@ -112,3 +112,7 @@ Errors come back on your `redirect_uri` as `?error=access_denied|verification_fa
 | GET | `/authorize` | start (browser) |
 | POST | `/oauth/token` | code → signed result (server) |
 | GET | `/healthz` | health check |
+
+## Optional: server-to-server events (webhooks)
+
+A site can also receive one signed event per verification (completed, failed, refused, expired), with no personal data. See [WEBHOOKS.md](WEBHOOKS.md).

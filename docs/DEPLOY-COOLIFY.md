@@ -75,6 +75,8 @@ npm run client:create:prod -- --id pppmtl --name "PPP Pizzeria" --redirect https
 The secret is printed **once**: put it straight into that site's own Coolify secrets (`LIVEID_CLIENT_SECRET`).
 Never in a file, a note, a chat or this repository. Then follow [INTEGRATION.md](INTEGRATION.md).
 
+Optional, per site: signed server-to-server events — `npm run webhook:prod -- set --client pppmtl --url https://pppmtl.com/api/liveid/webhook` (see [WEBHOOKS.md](WEBHOOKS.md)). Same rule for the printed `webhook_secret`.
+
 ## 6. Before opening to the public (human gates)
 
 1. First real verification by Matt himself (it sends one SMS and one email to his own phone and inbox — his yes first).

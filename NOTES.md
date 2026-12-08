@@ -247,3 +247,25 @@ Restes classés :
 7. **Amélioration concurrentielle.** `docs/COMPETITOR-GAP-REVIEW.md` documente le webhook signé en P1 et le workflow/revue manuelle en P2. Aucun plugin externe ou abonnement n'est requis pour l'architecture recommandée; aucun fournisseur de données biométriques/watchlist n'est connecté.
 
 Signé : **Taktak — finalisation 2026-12-06**.
+
+---
+
+# Mission 5 — Webhooks signés pour les sites partenaires (2026-12-08)
+
+Signature : **Taktak (Claude, session cloud)** — branche `taktak/signed-webhooks`.
+
+## AVANT — 2026-12-08 01:05 EST
+- `main` = `40b4ca6`, CI verte (run 47670936799). PR nº 1 fusionnée le 6 décembre. Aucune PR ni issue ouverte.
+- Réseau de la session : `liveid.takatak.ca` et `takatak.ca` toujours injoignables (code 000). Aucun accès Coolify.
+- Seul travail de code restant identifié par la mission 4 : P1 de `docs/COMPETITOR-GAP-REVIEW.md` (outbox + webhook signé), laissé de côté faute de tests. Cette session dispose de PostgreSQL 16 et de la suite de tests → réalisable et vérifiable ici.
+
+## PENDANT
+- Migration `002_webhooks.sql` : colonnes webhook par site (URL, secret scellé AES-256-GCM, activé) ; tables `liveid_webhook_events` et `liveid_webhook_attempts` ; **déclencheur PostgreSQL** qui écrit l'événement dans la même transaction que le statut final de la session (terminée, échouée, refusée, expirée — y compris l'expiration en lot de `purge`). Aucun chemin de code ne peut l'oublier ni le doubler.
+- Charge utile sans donnée personnelle : `state` du site, statut, étapes réussies (vrai/faux), score de risque. Jamais courriel, téléphone, code, image, gabarit de visage, texte de pièce, secret.
+- Livraison (`src/webhooks/`) : HMAC-SHA256 `t=…,v1=…` + fenêtre de 5 min ; identifiant d'événement stable (clé d'idempotence) ; mêmes octets à chaque relance ; relances exponentielles 30 s → 6 h, 12 essais, puis état « mort » + `redeliver` ; aucune redirection suivie ; corps de réponse jamais lu ni conservé ; verrouillage `SKIP LOCKED` (plusieurs instances possibles).
+- SSRF : https seulement, pas d'identifiants dans l'URL ; adresses internes, privées, métadonnées cloud, réservées, IPv6 et formes mappées refusées à l'enregistrement **et à chaque connexion** (DNS revérifié). `WEBHOOK_ALLOW_PRIVATE` refusé en production.
+- CLI : `webhook` / `webhook:prod` (`set`, `pause`, `resume`, `log`, `redeliver`, `--rotate-secret`). Le secret s'affiche une seule fois ; un `set` ultérieur le conserve.
+- Livreur lancé par le serveur toutes les 5 s ; événements purgés avec la rétention des sessions.
+- Docs : `docs/WEBHOOKS.md` (contrat, en-têtes, vérification côté partenaire, exploitation), liens dans README, INTEGRATION, DEPLOY-COOLIFY ; mise à jour de la revue concurrentielle.
+- Vérifié en local (PostgreSQL 16) : typage 0 erreur ; **95/95** tests (37 unitaires webhooks, 8 intégration webhooks, 50 existants). CLI compilée : http refusé, secret affiché une fois puis conservé, pause/reprise, journal, migration 002 appliquée sur 001. Extrait de vérification des docs testé contre les vraies signatures (valide → vrai ; corps modifié, mauvais secret, horodatage de 10 min → faux).
+- CI : le job `coolify-stack` enregistre maintenant un webhook avec la CLI de production, vérifie le refus de 169.254.169.254 et l'application de la migration 002.

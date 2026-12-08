@@ -41,6 +41,8 @@ Inside the production image use the compiled tools: `npm run migrate:prod`, `npm
 
 Certify a deployment (read-only, sends nothing): `npm run verify:live -- https://liveid.takatak.ca`.
 
+Optional signed webhooks to partner servers (one event per verification, no personal data): [docs/WEBHOOKS.md](docs/WEBHOOKS.md).
+
 ## Tests
 
 ```bash
