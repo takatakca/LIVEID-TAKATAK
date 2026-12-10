@@ -285,3 +285,26 @@ Signature : **Taktak (Claude, session cloud)** — branche `taktak/signed-webhoo
 5. Inchangés : 20–30 essais réels avec consentement ; relecture juridique / CAI ; politique de décision configurable (P1b) et console de revue (P2, exige d'abord une identité d'opérateur).
 
 Signé : **Taktak (Claude, session cloud)**
+
+---
+
+# Mission 6 — Revérification (2026-12-09)
+
+Signature : **Taktak (Claude, session cloud)**. Lecture seule : aucun code modifié, aucun site enregistré, aucun SMS, aucun courriel de vérification.
+
+## AVANT / PENDANT — 2026-12-09 19:00 EST
+Relu : NOTES.md (missions 1 à 5), notes Drive LIVE ID (dernière : 2026-12-08, Taktak). Aucune note LIVE ID plus récente dans Drive.
+
+Constaté en direct :
+- **PR nº 2 : NON fusionnée** — ouverte, fusionnable, tête `cbd57b1`, 2 commits d'avance et 0 de retard sur `main`, aucune revue. CI de la tête : succès (runs 48000393006 et 48000400464 ; jobs test, docker, coolify-stack).
+- **`main` = `40b4ca6`**, inchangé depuis le 2026-12-06 ; CI 47670936799 : succès. Aucune issue ouverte (hors PR nº 2).
+- **`liveid.takatak.ca` : injoignable depuis cette session.** Le proxy de la session refuse l'hôte (CONNECT 403, « this session's network settings don't allow this host »), sans résolution DNS. `verify-live` : 1 PASS (configuration https), 7 FAIL `ENOTFOUND`. **Ce résultat ne dit rien de l'état du service** : c'est la politique réseau de la session qui bloque. Production toujours NON CERTIFIÉE.
+
+## APRÈS — liste restante mise à jour
+1. **PR nº 2** — Matt : fusionner (CI verte, fusionnable, aucun conflit).
+2. **Coolify** — Matt/Taktak : retrouver l'app LIVE ID existante, vérifier la présence des secrets sans les remplacer, Redeploy `main` (après la fusion de la PR nº 2), puis `node scripts/verify-live.mjs https://liveid.takatak.ca` dans le terminal de l'app → exiger `ALL 8 CHECKS PASSED`. Autre voie : autoriser `liveid.takatak.ca` dans les réglages réseau de l'environnement Claude (claude.ai → Paramètres → Capacités) pour qu'un agent certifie à distance.
+3. **Enregistrement des sites** (`client:create:prod` pour `takatak-web` et `pppmtl`, facultatif `webhook:prod set`) — **attend le oui de Matt**, seulement après la certification de l'étape 2. Non fait.
+4. **Premier vrai parcours** (1 SMS + 1 courriel vers Matt lui-même) — **attend le oui de Matt**. Non fait.
+5. **Essais réels** : 20 à 30 vérifications avec consentement (téléphones, éclairages, âges) pour calibrer les seuils.
+6. **Relecture juridique** : texte de consentement, rétention, Loi 25 / CAI (biométrie).
+7. Non commencés (décision maintenue) : politique de décision configurable (P1b), console de revue (P2).
