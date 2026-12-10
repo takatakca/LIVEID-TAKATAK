@@ -308,3 +308,31 @@ Constaté en direct :
 5. **Essais réels** : 20 à 30 vérifications avec consentement (téléphones, éclairages, âges) pour calibrer les seuils.
 6. **Relecture juridique** : texte de consentement, rétention, Loi 25 / CAI (biométrie).
 7. Non commencés (décision maintenue) : politique de décision configurable (P1b), console de revue (P2).
+
+---
+
+# Mission 7 — Fusion PR nº 2 et tentative de mise en ligne (2026-12-10)
+
+Signature : **Taktak (Claude, session cloud)**. Demande : fusionner la PR nº 2, relancer le déploiement Coolify, `verify-live` jusqu'à 8/8, puis enregistrer `takatak-web` et `pppmtl`.
+
+## AVANT — 2026-12-10 02:30 EST
+- PR nº 2 ouverte, « clean », CI verte sur `b3544cd`. `main` = `40b4ca6`.
+
+## PENDANT
+- 02:32 — **PR nº 2 fusionnée** (demande explicite) → `main` = `5ee0cf4`. CI de `main` run 48495578827 : **succès** (test, docker, coolify-stack).
+- 02:40 — Depuis le navigateur Chrome de Matt (lecture seule) : `https://liveid.takatak.ca/healthz` → page d'erreur. DNS public (dns.google) : **`liveid.takatak.ca` = NXDOMAIN** (aucun enregistrement ; zone `takatak.ca` chez MochaHost, `ns1.mysecurecloudhost.com`). `takatak.ca` → 31.220.96.134.
+- 02:45 — Tableau de bord Coolify `https://coolify.takatak.ca` (session de Matt, lecture seule) : 34 projets relus, puis les 18 ressources « production » et les 6 « staging » de GROUPE TAKATAK. **Aucune application ni base LIVE ID n'existe dans Coolify.**
+
+## APRÈS — constat
+- **Il n'y a rien à « redéployer »** : LIVE ID n'a jamais été créé dans Coolify, et son nom de domaine n'existe pas. Toutes les notes antérieures qui parlaient de « l'app LIVE ID existante » sont donc à corriger : elle n'existe pas.
+- `verify-live` ne peut pas réussir avant les étapes ci-dessous. **Sites non enregistrés** (il n'y a pas de service, et l'enregistrement exige le terminal de l'app de production).
+- Arrêt volontaire avant la création, car elle demande : (a) de **créer une nouvelle infrastructure de production** (projet, app, PostgreSQL privé) — plus large que le « redéploiement » demandé ; (b) de **saisir des secrets** (Twilio, SMTP, clés LIVE ID) dans Coolify — les agents ne saisissent pas de clés ni de mots de passe ; (c) de **créer un enregistrement DNS** chez MochaHost — changement de configuration à approuver.
+
+## Reste à faire (dans l'ordre)
+1. **Oui de Matt : créer LIVE ID dans Coolify** — nouveau projet « LIVE ID », ressource Docker Compose depuis `takatakca/LIVEID-TAKATAK`, branche `main`, fichier `docker-compose.coolify.yml` (app + PostgreSQL 16 privé), domaine `https://liveid.takatak.ca` sur le service `liveid`, port 8080 ; serveur à choisir (vps1 ou vps2).
+2. **Matt saisit les secrets** dans Coolify (Environment variables, en secret) : `POSTGRES_PASSWORD` (généré par Coolify), `LIVEID_SECRET`, `LIVEID_ENCRYPTION_KEY`, `LIVEID_SIGNING_KEY` (`npm run keys:generate`, une seule fois), `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM` ou `TWILIO_MESSAGING_SERVICE_SID`, `SMTP_URL`. Sans eux, l'app refuse de démarrer en production (voulu).
+3. **DNS (oui de Matt)** : enregistrement `A liveid.takatak.ca → IP du serveur Coolify choisi` dans la zone `takatak.ca` chez MochaHost.
+4. Déployer, puis `node scripts/verify-live.mjs https://liveid.takatak.ca` dans le terminal de l'app → `ALL 8 CHECKS PASSED`.
+5. Enregistrer `takatak-web` et `pppmtl` (`npm run client:create:prod`) ; secrets directement dans les coffres des sites. Webhooks facultatifs.
+6. Oui de Matt avant le premier vrai parcours (1 SMS + 1 courriel vers lui-même).
+7. 20 à 30 essais réels avec consentement ; relecture juridique (Loi 25 / CAI).
