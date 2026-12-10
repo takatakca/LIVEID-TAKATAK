@@ -336,3 +336,28 @@ Signature : **Taktak (Claude, session cloud)**. Demande : fusionner la PR nº 2,
 5. Enregistrer `takatak-web` et `pppmtl` (`npm run client:create:prod`) ; secrets directement dans les coffres des sites. Webhooks facultatifs.
 6. Oui de Matt avant le premier vrai parcours (1 SMS + 1 courriel vers lui-même).
 7. 20 à 30 essais réels avec consentement ; relecture juridique (Loi 25 / CAI).
+
+---
+
+# Mission 8 — Revérification des préalables (2026-12-10, 10 h 30)
+
+Signature : **Taktak (Claude, session cloud)**. Lecture seule. Rien créé dans Coolify, aucun DNS, aucun secret, aucun déploiement, aucun site enregistré, aucune fusion.
+
+## AVANT — relu
+- NOTES.md (missions 1 à 7) ; notes Drive LIVE ID jusqu'au 2026-12-10 02 h 33 ; journal Taktak du jour `2026-12-10.md` jusqu'à la boucle de 10 h 23 ; boîte courriel (fils « LIVE ID » des 2 derniers jours).
+
+## État vérifié (10 h 25 – 10 h 35 HNE)
+- **Oui de Matt : AUCUN trouvé.** Le journal du jour range toujours « création Coolify LIVE ID + secrets + DNS » parmi les gestes de Matt en attente. Aucun courriel ni note Drive plus récents sur LIVE ID.
+- **GitHub** : `main` = `141517c`, inchangé ; CI 48496636829 : succès. Aucune PR ni issue ouverte.
+- **DNS** (dns.google, depuis le Chrome de Matt) : `liveid.takatak.ca` A et CNAME = **NXDOMAIN** ; série SOA de `takatak.ca` inchangée (`2026121001`).
+- **Coolify** (`coolify.takatak.ca`, lecture seule) : 34 projets, aucun LIVE ID ; GROUPE TAKATAK production : 18 ressources, aucune LIVE ID. Serveurs : `vps1` (« serveur où Coolify tourne ») et `vps2` (« Contabo VPS2 vmi3681142, US-central »), **tous deux « Attention required » et « Reboot required »** (42 et 29 mises à jour).
+- **Contradiction à trancher avant le DNS** : `coolify.takatak.ca` → `209.145.49.63`. La fiche maître d'hébergement nomme `209.145.49.63` « vps2 », alors que Coolify dit que le tableau de bord tourne sur `vps1`. Ne pas créer l'enregistrement DNS avant d'avoir lu l'IP exacte du serveur choisi dans Coolify (Servers → serveur → General).
+
+## Blocages
+1. Création LIVE ID dans Coolify — attend le oui de Matt.
+2. Secrets (Twilio, SMTP, clés LIVE ID, mot de passe PostgreSQL) — saisis par Matt.
+3. DNS `A liveid.takatak.ca` chez MochaHost — attend le oui de Matt, et l'IP confirmée (contradiction ci-dessus).
+4. Les deux serveurs demandent un redémarrage (« Reboot required ») — décision de Matt, hors du périmètre LIVE ID.
+
+## Reste (inchangé, dans l'ordre)
+Oui de Matt → création Coolify (pile `docker-compose.coolify.yml`) → secrets par Matt → DNS → déploiement → `verify-live` 8/8 → enregistrement `takatak-web` et `pppmtl` → oui de Matt pour le premier vrai parcours → 20 à 30 essais réels → relecture juridique (Loi 25 / CAI).
