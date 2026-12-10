@@ -49,6 +49,12 @@ const schema = z.object({
   /** Exposes GET /dev/outbox with the console SMS/email messages. Never in production. */
   DEV_OUTBOX: bool.default(false),
 
+  /** Partner webhooks: retries before an event is dead, and per-request timeout. */
+  WEBHOOK_MAX_ATTEMPTS: z.coerce.number().int().min(1).max(30).default(12),
+  WEBHOOK_TIMEOUT_MS: z.coerce.number().int().min(1000).max(30000).default(10000),
+  /** Lets webhooks reach http:// and private addresses. Development and tests only; refused in production. */
+  WEBHOOK_ALLOW_PRIVATE: bool.default(false),
+
   SESSION_TTL_MINUTES: num(30),
   RETENTION_DAYS: num(30),
 
@@ -89,6 +95,7 @@ export interface Config {
   face: { modelsPath?: string };
   blockAutomation: boolean;
   devOutbox: boolean;
+  webhooks: { allowPrivate: boolean; maxAttempts: number; timeoutMs: number };
   sessionTtlMinutes: number;
   retentionDays: number;
   thresholds: {
@@ -127,6 +134,7 @@ export function loadConfig(source: NodeJS.ProcessEnv = process.env): Config {
     if (!e.LIVEID_SIGNING_KEY) problems.push('LIVEID_SIGNING_KEY is required in production');
     if (e.DEV_OUTBOX) problems.push('DEV_OUTBOX must be false in production');
     if (e.SPEECH_PROVIDER === 'none') problems.push('SPEECH_PROVIDER=none is not allowed in production');
+    if (e.WEBHOOK_ALLOW_PRIVATE) problems.push('WEBHOOK_ALLOW_PRIVATE must be false in production');
   }
   if (e.SMS_PROVIDER === 'twilio') {
     if (!e.TWILIO_ACCOUNT_SID || !e.TWILIO_AUTH_TOKEN) problems.push('Twilio needs TWILIO_ACCOUNT_SID and TWILIO_AUTH_TOKEN');
@@ -173,6 +181,7 @@ export function loadConfig(source: NodeJS.ProcessEnv = process.env): Config {
     face: { modelsPath: e.FACE_MODELS_PATH },
     blockAutomation: isProd ? true : e.BLOCK_AUTOMATION,
     devOutbox: isProd ? false : e.DEV_OUTBOX,
+    webhooks: { allowPrivate: isProd ? false : e.WEBHOOK_ALLOW_PRIVATE, maxAttempts: e.WEBHOOK_MAX_ATTEMPTS, timeoutMs: e.WEBHOOK_TIMEOUT_MS },
     sessionTtlMinutes: e.SESSION_TTL_MINUTES,
     retentionDays: e.RETENTION_DAYS,
     thresholds: {

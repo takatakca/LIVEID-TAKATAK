@@ -3,6 +3,7 @@ import { buildApp } from './app.js';
 import { migrate } from './db/pool.js';
 import { purge } from './flow/purge.js';
 import { createDeps } from './runtime.js';
+import { deliverDue } from './webhooks/delivery.js';
 
 async function main(): Promise<void> {
   const cfg = loadConfig();
@@ -18,8 +19,22 @@ async function main(): Promise<void> {
   timer.unref();
   await purge(deps.db, cfg.retentionDays);
 
+  // Partner webhooks (opt-in per site): send due events every 5 seconds, one run at a time.
+  let delivering = false;
+  const webhookTimer = setInterval(() => {
+    if (delivering) return;
+    delivering = true;
+    deliverDue(deps.db, deps.sealer, cfg.webhooks)
+      .catch((err) => app.log.error({ err }, 'webhook delivery failed'))
+      .finally(() => {
+        delivering = false;
+      });
+  }, 5_000);
+  webhookTimer.unref();
+
   const shutdown = async () => {
     clearInterval(timer);
+    clearInterval(webhookTimer);
     await app.close();
     await deps.idReader?.close?.();
     await deps.db.end();

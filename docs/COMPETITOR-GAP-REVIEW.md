@@ -64,3 +64,9 @@ Add an authenticated operator console only after an owner-controlled admin ident
 The first useful add-on is a privacy-preserving signed webhook outbox. It is a design recommendation, **not implemented or deployed in this review**. No untested production code was added: the current session cannot access the Coolify runtime or execute the repository's full local test suite. Build it as a separate reviewed PR with CI, SSRF tests, retry/idempotency tests, and a no-PII payload contract before enabling it for any partner.
 
 Signed: **Taktak — 2026-12-06**.
+
+## Update — 2026-12-08 (Taktak)
+
+P1 « partner event delivery » is **implemented** (PR « webhooks signés ») with the guardrails above: transactional outbox by PostgreSQL trigger, per-site https endpoint, sealed per-site HMAC secret, `t=` timestamp + 5-minute window, stable event id, bounded exponential retries, dead state + redelivery, attempt log without response bodies, pause/resume, SSRF checks at registration and at connect time, no-PII payload contract, retention purge. Tests: `test/unit/webhooks.test.ts`, `test/integration/webhooks.test.ts`. Contract: [WEBHOOKS.md](WEBHOOKS.md). Not enabled for any site until an operator runs `webhook:prod set`.
+
+Still not implemented (unchanged decision): configurable decision policy (P1b), operator review console (P2, needs an admin identity model first), watchlists/PEP, cross-site identity.

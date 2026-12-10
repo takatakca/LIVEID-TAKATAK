@@ -128,6 +128,10 @@ jobs:
           grep -q '^client_id=ci-site$' client.txt
           grep -q '^client_secret=' client.txt
           docker compose -f docker-compose.coolify.yml exec -T liveid npm run --silent keys:generate:prod | grep -q LIVEID_SIGNING_KEY
+          docker compose -f docker-compose.coolify.yml exec -T liveid npm run --silent webhook:prod -- set --client ci-site --url https://hooks.example.com/liveid | grep -q '^webhook_secret=whsec_'
+          ! docker compose -f docker-compose.coolify.yml exec -T liveid npm run --silent webhook:prod -- set --client ci-site --url https://169.254.169.254/latest
+          docker compose -f docker-compose.coolify.yml exec -T liveid npm run --silent webhook:prod -- log --client ci-site | grep -q 'no events'
+          test "$(docker compose -f docker-compose.coolify.yml exec -T postgres psql -U liveid -d liveid -tAc "select count(*) from liveid_schema_migrations where name='002_webhooks.sql'")" = "1"
           rm client.txt
       - name: Registered site survives an app restart (data in PostgreSQL volume)
         run: |

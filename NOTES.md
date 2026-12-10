@@ -247,3 +247,64 @@ Restes classés :
 7. **Amélioration concurrentielle.** `docs/COMPETITOR-GAP-REVIEW.md` documente le webhook signé en P1 et le workflow/revue manuelle en P2. Aucun plugin externe ou abonnement n'est requis pour l'architecture recommandée; aucun fournisseur de données biométriques/watchlist n'est connecté.
 
 Signé : **Taktak — finalisation 2026-12-06**.
+
+---
+
+# Mission 5 — Webhooks signés pour les sites partenaires (2026-12-08)
+
+Signature : **Taktak (Claude, session cloud)** — branche `taktak/signed-webhooks`.
+
+## AVANT — 2026-12-08 01:05 EST
+- `main` = `40b4ca6`, CI verte (run 47670936799). PR nº 1 fusionnée le 6 décembre. Aucune PR ni issue ouverte.
+- Réseau de la session : `liveid.takatak.ca` et `takatak.ca` toujours injoignables (code 000). Aucun accès Coolify.
+- Seul travail de code restant identifié par la mission 4 : P1 de `docs/COMPETITOR-GAP-REVIEW.md` (outbox + webhook signé), laissé de côté faute de tests. Cette session dispose de PostgreSQL 16 et de la suite de tests → réalisable et vérifiable ici.
+
+## PENDANT
+- Migration `002_webhooks.sql` : colonnes webhook par site (URL, secret scellé AES-256-GCM, activé) ; tables `liveid_webhook_events` et `liveid_webhook_attempts` ; **déclencheur PostgreSQL** qui écrit l'événement dans la même transaction que le statut final de la session (terminée, échouée, refusée, expirée — y compris l'expiration en lot de `purge`). Aucun chemin de code ne peut l'oublier ni le doubler.
+- Charge utile sans donnée personnelle : `state` du site, statut, étapes réussies (vrai/faux), score de risque. Jamais courriel, téléphone, code, image, gabarit de visage, texte de pièce, secret.
+- Livraison (`src/webhooks/`) : HMAC-SHA256 `t=…,v1=…` + fenêtre de 5 min ; identifiant d'événement stable (clé d'idempotence) ; mêmes octets à chaque relance ; relances exponentielles 30 s → 6 h, 12 essais, puis état « mort » + `redeliver` ; aucune redirection suivie ; corps de réponse jamais lu ni conservé ; verrouillage `SKIP LOCKED` (plusieurs instances possibles).
+- SSRF : https seulement, pas d'identifiants dans l'URL ; adresses internes, privées, métadonnées cloud, réservées, IPv6 et formes mappées refusées à l'enregistrement **et à chaque connexion** (DNS revérifié). `WEBHOOK_ALLOW_PRIVATE` refusé en production.
+- CLI : `webhook` / `webhook:prod` (`set`, `pause`, `resume`, `log`, `redeliver`, `--rotate-secret`). Le secret s'affiche une seule fois ; un `set` ultérieur le conserve.
+- Livreur lancé par le serveur toutes les 5 s ; événements purgés avec la rétention des sessions.
+- Docs : `docs/WEBHOOKS.md` (contrat, en-têtes, vérification côté partenaire, exploitation), liens dans README, INTEGRATION, DEPLOY-COOLIFY ; mise à jour de la revue concurrentielle.
+- Vérifié en local (PostgreSQL 16) : typage 0 erreur ; **95/95** tests (37 unitaires webhooks, 8 intégration webhooks, 50 existants). CLI compilée : http refusé, secret affiché une fois puis conservé, pause/reprise, journal, migration 002 appliquée sur 001. Extrait de vérification des docs testé contre les vraies signatures (valide → vrai ; corps modifié, mauvais secret, horodatage de 10 min → faux).
+- CI : le job `coolify-stack` enregistre maintenant un webhook avec la CLI de production, vérifie le refus de 169.254.169.254 et l'application de la migration 002.
+- 01:40 EST — PR nº 2 ouverte (https://github.com/takatakca/LIVEID-TAKATAK/pull/2). CI run 47999495975 (push) et 47999527566 (PR) : **succès** sur `test`, `docker`, `coolify-stack`.
+
+## APRÈS (mission 5) — 2026-12-08 01:45 EST
+
+**Fait et vérifié (local + CI)** : webhooks signés vers les sites partenaires, prêts à être activés site par site. Rien n'est activé tant qu'un opérateur n'a pas lancé `npm run webhook:prod -- set …`.
+
+**Statut production : toujours NON CERTIFIÉ** (aucun accès Coolify ni réseau vers le domaine depuis cette session).
+
+**Gestes restants (une ligne chacun)** :
+1. Matt : fusionner la PR nº 2 (CI verte). La fusion par l'agent avait été refusée par le contrôle de sécurité de la session à la mission 3 ; non retentée.
+2. Matt/Taktak (Coolify) : identifier l'app LIVE ID existante, vérifier la présence des secrets sans les remplacer, Redeploy `main`, puis `node scripts/verify-live.mjs https://liveid.takatak.ca` → exiger `ALL 8 CHECKS PASSED`.
+3. Coolify : `client:create:prod` pour `takatak-web` et `pppmtl` ; secret directement dans le coffre de chaque site. Facultatif : `webhook:prod set` pour chacun.
+4. Oui de Matt avant le premier vrai parcours (1 SMS + 1 courriel vers lui-même).
+5. Inchangés : 20–30 essais réels avec consentement ; relecture juridique / CAI ; politique de décision configurable (P1b) et console de revue (P2, exige d'abord une identité d'opérateur).
+
+Signé : **Taktak (Claude, session cloud)**
+
+---
+
+# Mission 6 — Revérification (2026-12-09)
+
+Signature : **Taktak (Claude, session cloud)**. Lecture seule : aucun code modifié, aucun site enregistré, aucun SMS, aucun courriel de vérification.
+
+## AVANT / PENDANT — 2026-12-09 19:00 EST
+Relu : NOTES.md (missions 1 à 5), notes Drive LIVE ID (dernière : 2026-12-08, Taktak). Aucune note LIVE ID plus récente dans Drive.
+
+Constaté en direct :
+- **PR nº 2 : NON fusionnée** — ouverte, fusionnable, tête `cbd57b1`, 2 commits d'avance et 0 de retard sur `main`, aucune revue. CI de la tête : succès (runs 48000393006 et 48000400464 ; jobs test, docker, coolify-stack).
+- **`main` = `40b4ca6`**, inchangé depuis le 2026-12-06 ; CI 47670936799 : succès. Aucune issue ouverte (hors PR nº 2).
+- **`liveid.takatak.ca` : injoignable depuis cette session.** Le proxy de la session refuse l'hôte (CONNECT 403, « this session's network settings don't allow this host »), sans résolution DNS. `verify-live` : 1 PASS (configuration https), 7 FAIL `ENOTFOUND`. **Ce résultat ne dit rien de l'état du service** : c'est la politique réseau de la session qui bloque. Production toujours NON CERTIFIÉE.
+
+## APRÈS — liste restante mise à jour
+1. **PR nº 2** — Matt : fusionner (CI verte, fusionnable, aucun conflit).
+2. **Coolify** — Matt/Taktak : retrouver l'app LIVE ID existante, vérifier la présence des secrets sans les remplacer, Redeploy `main` (après la fusion de la PR nº 2), puis `node scripts/verify-live.mjs https://liveid.takatak.ca` dans le terminal de l'app → exiger `ALL 8 CHECKS PASSED`. Autre voie : autoriser `liveid.takatak.ca` dans les réglages réseau de l'environnement Claude (claude.ai → Paramètres → Capacités) pour qu'un agent certifie à distance.
+3. **Enregistrement des sites** (`client:create:prod` pour `takatak-web` et `pppmtl`, facultatif `webhook:prod set`) — **attend le oui de Matt**, seulement après la certification de l'étape 2. Non fait.
+4. **Premier vrai parcours** (1 SMS + 1 courriel vers Matt lui-même) — **attend le oui de Matt**. Non fait.
+5. **Essais réels** : 20 à 30 vérifications avec consentement (téléphones, éclairages, âges) pour calibrer les seuils.
+6. **Relecture juridique** : texte de consentement, rétention, Loi 25 / CAI (biométrie).
+7. Non commencés (décision maintenue) : politique de décision configurable (P1b), console de revue (P2).
