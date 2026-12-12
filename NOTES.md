@@ -361,3 +361,40 @@ Signature : **Taktak (Claude, session cloud)**. Lecture seule. Rien créé dans 
 
 ## Reste (inchangé, dans l'ordre)
 Oui de Matt → création Coolify (pile `docker-compose.coolify.yml`) → secrets par Matt → DNS → déploiement → `verify-live` 8/8 → enregistrement `takatak-web` et `pppmtl` → oui de Matt pour le premier vrai parcours → 20 à 30 essais réels → relecture juridique (Loi 25 / CAI).
+
+---
+
+# Mission 9 — Revérification et adresses IP de vps1 et vps2 (2026-12-12, 14 h 10)
+
+Signature : **Taktak (Claude, session cloud)**. Lecture seule. Rien créé dans Coolify, aucun changement DNS, aucun secret saisi, aucun SMS, aucun courriel, aucun envoi externe.
+
+## AVANT — relu
+NOTES.md (missions 1 à 8) ; Drive : note LIVE ID du 2026-12-10 10 h 30, journal « 00 — JOURNAL — État en direct », journaux Taktak `2026-12-10.md` (après 10 h 23), `2026-12-11.md`, `2026-12-12.md` (jusqu'à 13 h 39).
+
+## État vérifié (14 h 10 – 14 h 40 HNE)
+- **Oui de Matt pour LIVE ID : aucun.** Le 10 décembre après 10 h 23, les gestes en attente nomment toujours « LIVEID création Coolify/secrets/DNS ». Le 11, LIVEID-TAKATAK figure parmi les conversations « bloquées Matt ». Rien de nouveau le 12.
+- **GitHub** : `main` = `ae7720d` (note mission 8), inchangé ; CI 48581183462 : succès. PR nº 1 et nº 2 fusionnées. Aucune issue ni commentaire depuis le 10 décembre.
+- **DNS public** (dns.google) : `liveid.takatak.ca` = **NXDOMAIN** ; série SOA de `takatak.ca` toujours `2026121001`.
+- **Coolify** (lecture seule) : 34 projets, **aucun LIVE ID**.
+
+## Contradiction vps1 / vps2 — tranchée par les sources
+Coolify masque le champ IP des serveurs, et l'extension Chrome le caviarde : je ne l'ai pas contourné. J'ai croisé le serveur de chaque app (Coolify), le domaine qu'elle sert (champ Domains) et le DNS public :
+
+| Serveur Coolify | Application | Domaine servi | DNS public |
+| --- | --- | --- | --- |
+| **vps1** | `takatak-v1` (GROUPE TAKATAK) | `takatak.ca`, `api.takatak.ca` | **31.220.96.134** |
+| **vps2** | `ocarinaspa` (OCARINASPA) | `ocarinaspa.ca` | **209.145.49.63** |
+
+**vps1 = 31.220.96.134 ; vps2 = 209.145.49.63.** C'est cohérent avec la fiche maître d'hébergement et la note R2NETTE du 10 décembre.
+Seul point encore inexpliqué : `coolify.takatak.ca` pointe vers 209.145.49.63 (vps2), alors que la description de vps1 dans Coolify dit « serveur où Coolify tourne ». Ce texte libre est peut-être périmé. **Ça ne change rien pour LIVE ID** : l'enregistrement DNS doit viser l'IP du serveur où l'app LIVE ID sera créée.
+
+## Note sur le dépôt
+La poussée directe de cette note sur `main` a été refusée par le contrôle de sécurité de la session. Elle passe donc par une branche et une PR, à fusionner par Matt s'il le souhaite.
+
+## Blocages (inchangés)
+1. Création de LIVE ID dans Coolify — oui de Matt, avec le choix vps1 ou vps2.
+2. Secrets — saisis par Matt.
+3. DNS `A liveid.takatak.ca` chez MochaHost — oui de Matt ; l'IP suit le choix du serveur.
+
+## Reste (dans l'ordre)
+Oui de Matt et choix du serveur → création dans Coolify (`docker-compose.coolify.yml`) → secrets saisis par Matt → DNS vers l'IP du serveur choisi → déploiement → `verify-live` 8/8 → enregistrement de `takatak-web` et `pppmtl` → oui de Matt pour le premier vrai parcours → 20 à 30 essais réels → relecture juridique (Loi 25 / CAI).
