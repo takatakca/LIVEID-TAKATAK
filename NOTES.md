@@ -411,3 +411,9 @@ Oui de Matt et choix du serveur → création dans Coolify (`docker-compose.cool
 - DNS : `liveid.takatak.ca` = NXDOMAIN en A et en CNAME ; série SOA toujours `2026121001`.
 - Coolify : **non revérifié cette passe** — la page ne s'est pas chargée dans le navigateur (3 essais, l'onglet reste sur la page précédente). Dernier état vérifié : 12 décembre 19 h 20, 34 projets, aucun LIVE ID.
 - Rien d'autre n'a changé. Décisions de Matt toujours en attente : serveur (vps1 = 31.220.96.134 ou vps2 = 209.145.49.63), secrets, DNS, puis premier vrai parcours.
+
+### Point d'étape — 13 décembre, 01 h 45 – 02 h 15 (lecture seule)
+- GitHub : `main` = `ae7720d`, inchangé ; seule PR ouverte : nº 3 (tête `bef03e1`, CI 49076372151 verte, non fusionnée) ; aucun commentaire nouveau.
+- Drive : `2026-12-13.md` relu jusqu'à la passe de 01 h 37 et journal « 00 — JOURNAL — État en direct » : **aucune nouvelle mention de LIVE ID, aucune décision de Matt.**
+- Rien n'a été avancé : sans décision de Matt, rien n'est autorisé (serveur, secrets, DNS, premier vrai parcours).
+- Statut : production LIVE ID **non certifiée** ; le code et la CI sont prêts (`main`).
