@@ -398,3 +398,9 @@ La poussée directe de cette note sur `main` a été refusée par le contrôle d
 
 ## Reste (dans l'ordre)
 Oui de Matt et choix du serveur → création dans Coolify (`docker-compose.coolify.yml`) → secrets saisis par Matt → DNS vers l'IP du serveur choisi → déploiement → `verify-live` 8/8 → enregistrement de `takatak-web` et `pppmtl` → oui de Matt pour le premier vrai parcours → 20 à 30 essais réels → relecture juridique (Loi 25 / CAI).
+
+### Revérification de 19 h 20 (même jour, après la limite d'usage)
+- GitHub : `main` = `ae7720d`, inchangé ; PR nº 3 (cette note) ouverte, fusionnable, CI verte (runs 49014407383 et 49014429184). Aucune issue ni commentaire nouveau.
+- Journal Taktak `2026-12-12.md` relu jusqu'à 19 h 07 : **aucun oui de Matt** pour LIVE ID (création Coolify, DNS, secrets ou premier vrai parcours). La seule mention concerne l'arrêt de cette session par la limite d'usage.
+- DNS : `liveid.takatak.ca` = NXDOMAIN (série `2026121001`) ; `takatak.ca` → 31.220.96.134 (vps1) ; `ocarinaspa.ca` → 209.145.49.63 (vps2). **IP confirmées.**
+- Coolify : 34 projets, aucun LIVE ID.
