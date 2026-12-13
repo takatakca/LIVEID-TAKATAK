@@ -404,3 +404,10 @@ Oui de Matt et choix du serveur → création dans Coolify (`docker-compose.cool
 - Journal Taktak `2026-12-12.md` relu jusqu'à 19 h 07 : **aucun oui de Matt** pour LIVE ID (création Coolify, DNS, secrets ou premier vrai parcours). La seule mention concerne l'arrêt de cette session par la limite d'usage.
 - DNS : `liveid.takatak.ca` = NXDOMAIN (série `2026121001`) ; `takatak.ca` → 31.220.96.134 (vps1) ; `ocarinaspa.ca` → 209.145.49.63 (vps2). **IP confirmées.**
 - Coolify : 34 projets, aucun LIVE ID.
+
+### Passe du 13 décembre, 01 h 05 – 01 h 30 (lecture seule)
+- GitHub : `main` = `ae7720d`, inchangé ; PR nº 3 ouverte, tête `ed351f5`, CI verte ; aucune issue ni commentaire nouveau.
+- Journaux Taktak relus (`2026-12-12.md` jusqu'à 23 h 56, `2026-12-13.md` jusqu'à 01 h 07) : **aucun oui de Matt** pour LIVE ID. Seule mention : la relance de cette session à 19 h 20.
+- DNS : `liveid.takatak.ca` = NXDOMAIN en A et en CNAME ; série SOA toujours `2026121001`.
+- Coolify : **non revérifié cette passe** — la page ne s'est pas chargée dans le navigateur (3 essais, l'onglet reste sur la page précédente). Dernier état vérifié : 12 décembre 19 h 20, 34 projets, aucun LIVE ID.
+- Rien d'autre n'a changé. Décisions de Matt toujours en attente : serveur (vps1 = 31.220.96.134 ou vps2 = 209.145.49.63), secrets, DNS, puis premier vrai parcours.
