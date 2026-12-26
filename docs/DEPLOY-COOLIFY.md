@@ -46,6 +46,12 @@ The app refuses to start in production with a missing key, a test provider, or a
 
 ## 3. Deploy
 
+Build from a clean checkout. Supply the exact lowercase Git SHA (40 hex digits) as
+`SOURCE_COMMIT` to Compose at build time (locally: `export SOURCE_COMMIT="$(git rev-parse HEAD)"`)
+or pass Docker `--build-arg SOURCE_COMMIT=...`. The image stores this value in dist/revision.
+Without it, health remains available with commit null and certification fails.
+This is build metadata, not a cryptographic attestation.
+
 Coolify → **Deploy** (or **Redeploy** on the existing app, source `main`). Wait until the `liveid` container is *healthy*
 (its health check calls `/healthz`, which also queries PostgreSQL).
 
@@ -54,8 +60,9 @@ Coolify → **Deploy** (or **Redeploy** on the existing app, source `main`). Wai
 From any machine that can reach the domain, or from the app's terminal in Coolify:
 
 ```bash
-npm run verify:live -- https://liveid.takatak.ca          # from a clone
-node scripts/verify-live.mjs https://liveid.takatak.ca    # inside the container
+# Set EXPECTED_SHA independently from the current trusted main ref, never from /healthz.
+npm run verify:live -- https://liveid.takatak.ca --expect-commit "$EXPECTED_SHA"          # from a clone
+node scripts/verify-live.mjs https://liveid.takatak.ca --expect-commit "$EXPECTED_SHA"    # inside the container
 ```
 
 It checks: https issuer; `/healthz` = process + PostgreSQL; OpenID discovery (issuer, endpoints, EdDSA, PKCE S256 only);

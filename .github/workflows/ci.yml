@@ -94,12 +94,15 @@ jobs:
         run: docker logs liveid || true
 
   coolify-stack:
+    env:
+      SOURCE_COMMIT: ${{ github.sha }}
     # The exact Coolify stack (app + private PostgreSQL), started in production mode with throwaway values.
     # Providers are never called: no SMS, no email.
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+      - run: node --test scripts/verify-live.test.mjs
       - name: Throwaway secrets (never real ones)
         run: |
           {
@@ -120,7 +123,7 @@ jobs:
       - name: Start the stack
         run: docker compose -f docker-compose.coolify.yml up -d --build --wait --wait-timeout 300
       - name: LIVE certification script against the running stack
-        run: docker compose -f docker-compose.coolify.yml exec -T liveid node scripts/verify-live.mjs http://127.0.0.1:8080 --expect-issuer https://liveid.example --allow-http
+        run: docker compose -f docker-compose.coolify.yml exec -T liveid node scripts/verify-live.mjs http://127.0.0.1:8080 --expect-commit "$GITHUB_SHA" --expect-issuer https://liveid.example --allow-http
       - name: Production CLI works inside the image (no tsx)
         run: |
           docker compose -f docker-compose.coolify.yml exec -T liveid npm run --silent migrate:prod
@@ -138,7 +141,7 @@ jobs:
           docker compose -f docker-compose.coolify.yml restart liveid
           docker compose -f docker-compose.coolify.yml up -d --wait --wait-timeout 300
           test "$(docker compose -f docker-compose.coolify.yml exec -T postgres psql -U liveid -d liveid -tAc "select count(*) from liveid_clients where id='ci-site'")" = "1"
-          docker compose -f docker-compose.coolify.yml exec -T liveid node scripts/verify-live.mjs http://127.0.0.1:8080 --expect-issuer https://liveid.example --allow-http --json > verify.json
+          docker compose -f docker-compose.coolify.yml exec -T liveid node scripts/verify-live.mjs http://127.0.0.1:8080 --expect-commit "$GITHUB_SHA" --expect-issuer https://liveid.example --allow-http --json > verify.json
           jq -e '.pass == true' verify.json
       - if: failure()
         run: docker compose -f docker-compose.coolify.yml logs --no-color || true

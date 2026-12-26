@@ -31,6 +31,8 @@ COPY web ./web
 COPY migrations ./migrations
 COPY py ./py
 COPY scripts/verify-live.mjs ./scripts/verify-live.mjs
+ARG SOURCE_COMMIT=""
+RUN node -e "const sha = process.env.SOURCE_COMMIT || ''; if (sha && !/^[a-f0-9]{40}$/.test(sha)) throw Error('Invalid SOURCE_COMMIT'); require('node:fs').writeFileSync('dist/revision', sha)"
 USER node
 EXPOSE 8080
 HEALTHCHECK --interval=30s --timeout=5s --start-period=60s CMD node -e "fetch('http://127.0.0.1:'+process.env.PORT+'/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"

@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // TAKATAK LIVE ID — read-only LIVE certification.
 //
-//   npm run verify:live -- https://liveid.takatak.ca
-//   node scripts/verify-live.mjs <base-url> [--expect-issuer <url>] [--allow-http] [--json]
+//   npm run verify:live -- https://liveid.takatak.ca --expect-commit <sha40>
+//   node scripts/verify-live.mjs <base-url> --expect-commit <sha40> [--expect-issuer <url>] [--allow-http] [--json]
 //
 // Only GET requests. No code is sent, no SMS, no email, nothing is written.
 // Exit code 0 = every check passed, 1 = at least one failed, 2 = bad usage.
@@ -13,6 +13,7 @@ import { parseArgs } from 'node:util';
 const { values, positionals } = parseArgs({
   allowPositionals: true,
   options: {
+    'expect-commit': { type: 'string' },
     'expect-issuer': { type: 'string' },
     'allow-http': { type: 'boolean', default: false },
     json: { type: 'boolean', default: false },
@@ -21,8 +22,9 @@ const { values, positionals } = parseArgs({
 });
 
 const base = positionals[0]?.replace(/\/+$/, '');
-if (!base || !/^https?:\/\//.test(base)) {
-  console.error('Usage: node scripts/verify-live.mjs <https://liveid.takatak.ca> [--expect-issuer <url>] [--allow-http] [--json]');
+const expected = values['expect-commit'];
+if (!expected || !/^[a-f0-9]{40}$/.test(expected) || !base || !/^https?:\/\//.test(base)) {
+  console.error('Usage: node scripts/verify-live.mjs <https://liveid.takatak.ca> --expect-commit <sha40> [--expect-issuer <url>] [--allow-http] [--json]');
   process.exit(2);
 }
 const issuer = (values['expect-issuer'] ?? base).replace(/\/+$/, '');
@@ -60,11 +62,14 @@ await check('HTTPS issuer', async () => {
 
 // 2. Process + database
 let healthHeaders;
-await check('GET /healthz → 200 {ok:true} (process + PostgreSQL)', async () => {
-  const r = await get('/healthz');
+await check('GET /healthz → 200 (process + PostgreSQL + exact build SHA)', async () => {
+  const r = await get('/healthz', { cache: 'no-store' });
   healthHeaders = r.headers;
   const body = await r.json().catch(() => ({}));
-  return { ok: r.status === 200 && body.ok === true && body.service === 'liveid-takatak', detail: `HTTP ${r.status} ${JSON.stringify(body)}` };
+  return {
+    ok: r.status === 200 && body?.ok === true && body.service === 'liveid-takatak' && body.commit === expected,
+    detail: `HTTP ${r.status} expected=${expected} served=${JSON.stringify(body)}`,
+  };
 });
 
 // 3. OpenID discovery
