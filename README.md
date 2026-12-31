@@ -39,7 +39,7 @@ Production (Coolify): step by step in [docs/DEPLOY-COOLIFY.md](docs/DEPLOY-COOLI
 
 Inside the production image use the compiled tools: `npm run migrate:prod`, `npm run client:create:prod -- …`, `npm run keys:generate:prod`.
 
-Certify a deployment (read-only, sends nothing): `npm run verify:live -- https://liveid.takatak.ca`.
+Set `EXPECTED_SHA` to the independently verified full main SHA (see the deployment guide). Certify a deployment (read-only, sends nothing): `npm run verify:live -- https://liveid.takatak.ca --expect-commit "$EXPECTED_SHA"`.
 
 Optional signed webhooks to partner servers (one event per verification, no personal data): [docs/WEBHOOKS.md](docs/WEBHOOKS.md).
 

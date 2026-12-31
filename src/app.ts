@@ -1,3 +1,4 @@
+import { buildCommit } from './revision.js';
 import Fastify, { type FastifyInstance } from 'fastify';
 import cookie from '@fastify/cookie';
 import formbody from '@fastify/formbody';
@@ -73,9 +74,10 @@ export async function buildApp(deps: Deps, opts: { logger?: boolean } = {}): Pro
     return reply.status(500).send({ error: 'server_error' });
   });
 
-  app.get('/healthz', async () => {
+  app.get('/healthz', async (_request, reply) => {
+    reply.header('Cache-Control', 'no-store');
     await deps.db.query('select 1');
-    return { ok: true, service: 'liveid-takatak' };
+    return { ok: true, service: 'liveid-takatak', commit: buildCommit };
   });
 
   app.get('/', async (_req, reply) => reply.redirect('/.well-known/openid-configuration'));
